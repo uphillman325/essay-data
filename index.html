@@ -793,8 +793,9 @@ async function fetchOnline(word) {
     box.innerHTML = `<h3>释义${phon ? " · /" + esc(phon.replace(/^\/|\/$/g, "")) + "/" : ""}</h3>` + html;
     if (ex.length) {
       box.innerHTML += `<h3 style="margin-top:14px">例句</h3>` + ex.map(x =>
-        `<div class="ex"><span class="sp" data-say="${esc(x)}">🔊</span><div class="en">${esc(x)}</div></div>`).join("");
+        `<div class="ex"><span class="sp" data-say="${esc(x)}">🔊</span><div class="en">${esc(x)}</div><div class="zh"></div></div>`).join("");
       box.querySelectorAll(".sp").forEach(s => s.onclick = () => speak(s.dataset.say));
+      fillZh(box);
     }
     if (audios.length) {
       const b = $("#playBtn");
@@ -805,6 +806,47 @@ async function fetchOnline(word) {
   }
 }
 
+
+/* ---------- 例句中译 ---------- */
+const LS_TC = "fishdict.tcache.v1";
+const MAX_TC = 400;
+let tCache = load(LS_TC, {});
+
+function tTrans(en) {
+  const k = String(en).trim();
+  if (!k) return Promise.reject(new Error("empty"));
+  if (tCache[k]) return Promise.resolve(tCache[k]);
+  return fetchTimeout(TRANS_API + "?q=" + encodeURIComponent(k) + "&langpair=" + encodeURIComponent("en|zh-CN"), 10000)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      const out = d && d.responseData && d.responseData.translatedText;
+      if (!out) throw new Error("empty");
+      tCache[k] = out;
+      const ks = Object.keys(tCache);
+      if (ks.length > MAX_TC) ks.slice(0, ks.length - MAX_TC).forEach(function (x) { delete tCache[x]; });
+      save(LS_TC, tCache);
+      return out;
+    });
+}
+
+function fillZh(scope) {
+  const items = [];
+  (scope || main).querySelectorAll(".ex").forEach(function (ex) {
+    const en = ex.querySelector(".en"), zh = ex.querySelector(".zh");
+    if (!en || !zh || zh.dataset.done) return;
+    zh.dataset.done = "1";
+    items.push({ en: en.textContent.trim(), zh: zh });
+  });
+  let i = 0;
+  (function step() {
+    if (i >= items.length) return;
+    const it = items[i++];
+    tTrans(it.en)
+      .then(function (zh) { if (it.zh.isConnected) it.zh.textContent = zh; })
+      .catch(function () {})
+      .then(function () { setTimeout(step, 200); });
+  })();
+}
 
 /* ---------- 例句 ---------- */
 function exCacheKey(w) { return w.toLowerCase(); }
@@ -846,9 +888,10 @@ function renderEx(list) {
   if (!list || !list.length) { box.innerHTML = '<h3>例句</h3><div class="load">这个词还没例句。</div>'; return; }
   box.innerHTML = '<h3>例句</h3>' + list.map(x => {
     const en = esc(x.en).replace(new RegExp("\\b(" + curWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\w*)\\b", "gi"), "<b>$1</b>");
-    return `<div class="ex"><span class="sp" data-say="${esc(x.en)}">🔊</span><div class="en">${en}</div></div>`;
+    return `<div class="ex"><span class="sp" data-say="${esc(x.en)}">🔊</span><div class="en">${en}</div><div class="zh"></div></div>`;
   }).join("");
   box.querySelectorAll(".sp").forEach(s => s.onclick = () => speak(s.dataset.say));
+  fillZh(box);
 }
 
 /* ---------- 发音 ---------- */
