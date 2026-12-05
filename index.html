@@ -1481,6 +1481,57 @@ const GRAMMAR = [
  {t:'中式直译',f:'× I very like it.   √ I like it very much.',ex:[['I like it very much.','我很喜欢它。'],['I am very interested in it.','我对它很感兴趣。']],tip:'very 不能直接修饰动词，用 very much 或换形容词结构。'},
  {t:'悬垂修饰',f:'× Walking down the street, the tree looked beautiful.',ex:[['Walking down the street, I saw a beautiful tree.','走在街上，我看到一棵漂亮的树。'],['The tree looked beautiful.','那棵树很好看。']],tip:'分词短语的逻辑主语必须是主句主语，不然就成了树在走路。'},
  {t:'冠词 go to school',f:'go to school 上学 / go to the school 去那所学校',ex:[['He goes to school by bus.','他坐公交上学。'],['I went to the school to see the teacher.','我去学校见老师。']],tip:'school / church / prison 表功能时不加冠词，指建筑本身要加 the。'}
+]},
+{n:'名词与冠词',sub:'最基础也最容易错',li:[
+ {t:'可数与不可数',f:'可数：a book / two books；不可数：information / advice / furniture',ex:[['I need some advice.','我需要一些建议。'],['She gave me two useful pieces of information.','她给了我两条有用的信息。']],tip:'不可数名词要计数得加单位：a piece of / a bit of / an item of。'},
+ {t:'a 还是 an',f:'看后面单词的读音，不看字母',ex:[['an hour / an honest man','一小时 / 一个诚实的人'],['a university / a European country','一所大学 / 一个欧洲国家']],tip:'h 不发音用 an，u 读成 you 用 a。'},
+ {t:'the 的作用',f:'特指、上文提过、独一无二、最高级前',ex:[['The book on the desk is mine.','桌上那本书是我的。'],['The sun rises in the east.','太阳从东边升起。']],tip:'第一次提到用 a，再提到用 the。'},
+ {t:'零冠词',f:'泛指复数、抽象名词、三餐、球类、语言',ex:[['Books are my friends.','书是我的朋友。'],['We have lunch at noon.','我们中午吃饭。']],tip:'go to bed / have breakfast / play basketball 前面都不加 the。'},
+ {t:'名词所有格',f:'单数加撇号 s；复数只加撇号；无生命多用 of',ex:[["the students' books / the children's toys",'学生的书 / 孩子们的玩具'],['the roof of the house','房子的屋顶']],tip:'表时间、距离也可用：today news 那种所有格，十分钟的路程写成 ten minutes walk 的所有格形式。'}
+]},
+{n:'代词',sub:'指代不清就扣分',li:[
+ {t:'人称与物主',f:'主格 I/you/he；宾格 me/you/him；物主 my/your/his；反身 myself',ex:[['He told me himself.','他亲自告诉我的。'],['This book is mine, not hers.','这本书是我的，不是她的。']],tip:'反身代词不能单独作主语。'},
+ {t:'不定代词',f:'some/any/no/every + one/body/thing',ex:[['Everyone is here.','大家都到了。'],['I have nothing to say.','我没什么可说的。']],tip:'这些词作主语谓语用单数：Everyone is / Nobody knows。'},
+ {t:'one / ones 替代',f:'避免重复前面出现过的名词',ex:[['I like the red one better.','我更喜欢红色的那个。'],['These shoes are nicer than the old ones.','这双鞋比旧的好看。']],tip:'可数名词用 one，不可数用 that。'},
+ {t:'it 的三种身份',f:'指代事物 / 形式主语 / 形式宾语',ex:[['It is raining.','在下雨。'],['I find it hard to say no.','我发现很难拒绝。']],tip:'固定句型：find / make / think it + 形容词 + to do。'}
+]},
+{n:'形容词与副词',sub:'比较级最容易翻车',li:[
+ {t:'比较级最高级',f:'-er/-est 或 more/most',ex:[['He is taller than me.','他比我高。'],['This is the most interesting book I have read.','这是我读过最有意思的书。']],tip:'比较对象要一致：别拿人和城市比。'},
+ {t:'as ... as 与 the more ... the more',f:'同级比较与越越句式',ex:[['She is as busy as me.','她跟我一样忙。'],['The more you read, the more you know.','读得越多懂得越多。']],tip:'否定用 not as ... as；the more 结构两边都要相应变化。'},
+ {t:'形容词顺序',f:'限定词 + 大小 + 新旧 + 颜色 + 国籍 + 材料 + 名词',ex:[['a small old brown wooden desk','一张旧的棕色小木桌'],['two beautiful Chinese silk scarves','两条漂亮的中国丝巾']],tip:'越本质的越靠近名词，颜色总在材料前。'},
+ {t:'-ed 与 -ing',f:'-ing 让人有感觉，-ed 自己感到',ex:[['The film is boring; I am bored.','电影无聊，我觉得无聊。'],['She is excited about the trip.','她对这次旅行很兴奋。']],tip:'东西引发感受用 -ing，人自己感到用 -ed。'}
+]},
+{n:'介词与搭配',sub:'背固定搭配最省事',li:[
+ {t:'时间介词',f:'at 具体时刻 / on 具体某天 / in 年、月、季节',ex:[['at seven, on Monday, in May','七点、周一、五月'],['in the morning, but on Monday morning','早上；但周一早上']],tip:'有某一天就用 on，哪怕后面还有 morning。'},
+ {t:'地点介词',f:'at 点 / on 面 / in 空间',ex:[['at the bus stop, on the wall, in the box','在站台、在墙上、在盒子里'],['He is at school / in the classroom.','他在学校 / 在教室里。']],tip:'at 强调在那儿做事，in 强调在内部。'},
+ {t:'介词 + doing',f:'介词后面只能接动名词，不接 to do',ex:[['I am good at swimming.','我擅长游泳。'],['He left without saying goodbye.','他不告而别。']],tip:'look forward to / be used to 里的 to 是介词，后面也跟 doing。'},
+ {t:'高频固定搭配',f:'depend on / be interested in / be responsible for / rather than',ex:[['It depends on the weather.','得看天气。'],['He is responsible for the project.','他负责这个项目。']],tip:'介词搭配靠积累，遇到一个记一个。'}
+]},
+{n:'情态动词',sub:'语气就是分数',li:[
+ {t:'must / have to / should',f:'must 主观必须；have to 客观不得不；should 建议',ex:[['You must stop smoking.','你必须戒烟。'],['I have to work late today.','我今天得加班。']],tip:'must 的否定是禁止，不必用 need not。'},
+ {t:'can / could / may',f:'can 现在，could 过去或更客气，may 更正式',ex:[['Could you help me?','能帮我一下吗？'],['You may leave now.','你现在可以走了。']],tip:'请求时用 Could / Would 更礼貌。'},
+ {t:'推测语气',f:'must 一定 / may 可能 / can not 不可能',ex:[['He must be tired.','他一定累了。'],['That can not be true.','那不可能是真的。']],tip:'一定不用 can not 表达，不用 must not。'},
+ {t:'情态动词 + have done',f:'对过去的遗憾或推测',ex:[['You should have told me earlier.','你本该早点告诉我。'],['I could have passed the exam.','我本来能考过的。']],tip:'should have done 是该做没做，could have done 是本来能。'}
+]},
+{n:'强调与特殊句式',sub:'作文提分点',li:[
+ {t:'It is ... that 强调句',f:'It is + 被强调部分 + that + 其余',ex:[['It was Tom who broke the window.','是汤姆打破了窗户。'],['It is in this room that we first met.','我们就是在这间屋子第一次见面。']],tip:'去掉 It is ... that 句子仍完整，才是强调句。'},
+ {t:'there be 句型',f:'There is/are + 名词 + 地点',ex:[['There are many books on the shelf.','架子上有很多书。'],['There seems to be a problem.','似乎有个问题。']],tip:'就近原则：There is a pen and two books。'},
+ {t:'间接引语',f:'时态后退 + 人称变化 + 语序改陈述',ex:[['He said he would come.','他说他会来。'],['She asked me where I lived.','她问我住哪。']],tip:'转述疑问句不用问号，语序改成陈述句。'},
+ {t:'so / neither 倒装',f:'肯定 so + 助动词 + 主语；否定 neither + 助动词 + 主语',ex:[['I like coffee. So do I.','我喜欢咖啡。我也是。'],['He can not swim. Neither can I.','他不会游泳。我也不会。']],tip:'助动词要跟前句一致：do / can / have。'},
+ {t:'让步倒装',f:'形容词/副词 + as + 主语 + 谓语',ex:[['Tired as he was, he kept working.','尽管很累，他还在干。'],['Hard as he tried, he failed.','虽然他很努力，还是失败了。']],tip:'这里的 as 是虽然，不是因为。'},
+ {t:'独立主格',f:'名词 + 分词/形容词/介词短语，作状语',ex:[['Weather permitting, we will go out.','天气允许的话我们就出去。'],['He stood there, hands in pockets.','他站在那儿，手插兜里。']],tip:'独立主格有自己的逻辑主语，和主句主语不同。'}
+]},
+{n:'时态与虚拟补充',sub:'长难句里的常客',li:[
+ {t:'现在完成进行时',f:'have/has been doing',ex:[['I have been waiting for two hours.','我等了两个小时了。'],['She has been studying English since childhood.','她从小就一直在学英语。']],tip:'强调动作从过去持续到现在且可能继续。'},
+ {t:'将来进行时与将来完成时',f:'will be doing / will have done',ex:[['This time tomorrow I will be flying to Beijing.','明天这时我正在飞北京。'],['By next year he will have graduated.','到明年他就毕业了。']],tip:'将来完成时要配 by + 未来时间。'},
+ {t:'wish / as if 虚拟',f:'wish + 过去式（现在相反）/ had done（过去相反）',ex:[['I wish I knew the answer.','真希望我知道答案。'],['He talks as if he had been there.','他说得好像去过一样。']],tip:'wish 后面的时态永远比现实退一步。'},
+ {t:'but for / if only',f:'but for 要不是；if only 要是就好了',ex:[['But for your help, I would have failed.','要不是你帮忙，我就失败了。'],['If only I had studied harder.','要是我当初再努力点就好了。']],tip:'but for 后面接名词，主句用虚拟。'}
+]},
+{n:'连接与否定',sub:'把句子串起来',li:[
+ {t:'并列连词',f:'and 并列 / but 转折 / or 选择 / so 因果 / for 原因',ex:[['He is young but experienced.','他年轻但有经验。'],['Hurry up, or we will be late.','快点，不然要迟到。']],tip:'not only ... but also 连接并列成分，谓语就近一致。'},
+ {t:'从属连词',f:'because / although / unless / as long as / in case',ex:[['Unless you hurry, you will miss it.','除非你快点，否则会错过。'],['Take an umbrella in case it rains.','带把伞以防下雨。']],tip:'unless 等于 if not，别和 if 混。'},
+ {t:'否定转移与部分否定',f:'否定前移；not all / not every 表部分否定',ex:[['I do not think he is right.','我认为他不对。'],['Not all students like math.','不是所有学生都喜欢数学。']],tip:'think / believe / suppose 的否定要前移到主句。'},
+ {t:'附加疑问句',f:'前肯后否，前否后肯',ex:[['You are a student, are you not?','你是学生吧？'],['He did not come, did he?','他没来，对吧？']],tip:'主语用代词，助动词与前句一致。'}
 ]}
 ];
 
