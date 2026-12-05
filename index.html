@@ -32,8 +32,15 @@
     color:var(--dim);font-size:18px;padding:6px;display:none;cursor:pointer;}
   .tabs{display:flex;gap:8px;margin-top:10px;}
   .tabs button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:transparent;
-    color:var(--dim);font-size:12.5px;cursor:pointer;white-space:nowrap;}
+    color:var(--dim);font-size:11.5px;cursor:pointer;white-space:nowrap;padding:8px 2px;}
   .tabs button.on{background:var(--card2);color:var(--accent2);border-color:#2b5680;}
+  /* 语法 */
+  .gfor{background:var(--card2);border-radius:10px;padding:9px 12px;margin:2px 0 8px;font-size:13.5px;
+    line-height:1.6;color:var(--accent2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word;}
+  .gex{padding:7px 0;border-bottom:1px dashed var(--line);}
+  .gex:last-of-type{border-bottom:0;}
+  .gex .en2{font-size:15px;color:var(--text);line-height:1.5;}
+  .gtip{margin-top:8px;font-size:13px;color:#e0b072;line-height:1.6;}
   .hint{color:var(--dim);font-size:12px;text-align:center;margin:26px 0 12px;line-height:1.7;}
   /* 结果列表 */
   .results{margin-top:10px;}
@@ -217,6 +224,7 @@
       <button id="tabFav">生词本 <span id="favN"></span></button>
       <button id="tabPhon">音标</button>
       <button id="tabEssay">作文</button>
+      <button id="tabGrammar">语法</button>
     </div>
   </header>
   <main id="main">
@@ -390,7 +398,7 @@ const PHONICS = [
 ];
 
 function setTab(t) {
-  ["tabDict", "tabFav", "tabPhon", "tabEssay"].forEach(id => {
+  ["tabDict", "tabFav", "tabPhon", "tabEssay", "tabGrammar"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("on", id === t);
   });
@@ -1100,6 +1108,7 @@ $("#tabDict").onclick = () => { q.value = ""; showHint(); };
 $("#tabFav").onclick = () => showFavs();
 $("#tabPhon").onclick = () => showPhonics();
 $("#tabEssay").onclick = () => showEssay();
+$("#tabGrammar").onclick = () => showGrammar();
 
 /* 安卓返回键：应用内先退回首页，首页再按才退出 */
 window.__fishBack = function () {
@@ -1428,6 +1437,73 @@ function syncEssay(btn) {
   tryNext();
 }
 
+/* ---------- 英语语法 ---------- */
+const GRAMMAR = [
+{n:'句子骨架',sub:'先认清成分',li:[
+ {t:'主谓 S+V',f:'主语 + 不及物动词',ex:[['Birds fly.','鸟会飞。'],['The baby cried.','婴儿哭了。']],tip:'动词自带完整意义，后面不接宾语。'},
+ {t:'主谓宾 S+V+O',f:'主语 + 及物动词 + 宾语',ex:[['I read books every night.','我每晚读书。'],['She loves music.','她喜欢音乐。']],tip:'动词及物，就必须有承受动作的对象。'},
+ {t:'主系表 S+V+P',f:'主语 + 系动词 + 表语',ex:[['He is a teacher.','他是老师。'],['The soup tastes good.','这汤尝起来不错。']],tip:'系动词不只 be：look / sound / feel / taste / smell / become / seem 都算。'},
+ {t:'主谓双宾 S+V+IO+DO',f:'主语 + 动词 + 间接宾语(人) + 直接宾语(物)',ex:[['She gave me a book.','她给了我一本书。'],['He told us a story.','他给我们讲了个故事。']],tip:'能拆成 give a book to me 这种形式，就是双宾。'},
+ {t:'主谓宾补 S+V+O+C',f:'主语 + 动词 + 宾语 + 宾语补足语',ex:[['We call him Tom.','我们叫他汤姆。'],['They made the room clean.','他们把房间弄干净了。']],tip:'去掉补语句子就不完整，这是和双宾的区别。'}
+]},
+{n:'时态',sub:'四六级最常考',li:[
+ {t:'一般现在时',f:'do / does',ex:[['She works in a bank.','她在银行工作。'],['Water boils at 100C.','水一百度沸腾。']],tip:'表习惯、真理、时刻表；第三人称单数别忘加 s。'},
+ {t:'一般过去时',f:'did',ex:[['I saw him yesterday.','我昨天见过他。'],['We lived there for ten years.','我们在那住了十年。']],tip:'有明确过去时间点（yesterday / last week / in 2019）就用它。'},
+ {t:'一般将来时',f:'will do / be going to do',ex:[['I will call you tonight.','我今晚打给你。'],['It is going to rain.','要下雨了。']],tip:'will 偏临时决定，be going to 偏已有打算或明显迹象。'},
+ {t:'现在进行时',f:'am / is / are doing',ex:[['He is reading in the library.','他正在图书馆看书。'],['They are preparing for the exam.','他们正在备考。']],tip:'正在进行，或近期确定要发生的安排。'},
+ {t:'现在完成时',f:'have / has done',ex:[['I have finished my homework.','我作业写完了。'],['She has lived here since 2020.','她从2020年就住这。']],tip:'强调"到现在为止"的结果或经历，常搭 since / for / already / yet。'},
+ {t:'过去完成时',f:'had done',ex:[['When I arrived, he had left.','我到的时候他已经走了。'],['She had never seen the sea before that trip.','那次旅行前她没见过海。']],tip:'"过去的过去"，得先有个过去时间点做参照。'}
+]},
+{n:'非谓语',sub:'一个句子只能有一个谓语',li:[
+ {t:'不定式 to do',f:'表目的 / 将来 / 具体一次',ex:[['I went there to see her.','我去那儿是为了见她。'],['He wants to be a doctor.','他想当医生。']],tip:'作目的状语最常见；want / decide / hope / plan 后接 to do。'},
+ {t:'动名词 doing',f:'把动作当名词用',ex:[['Swimming is good for you.','游泳对你有好处。'],['I enjoy reading novels.','我喜欢读小说。']],tip:'enjoy / finish / mind / avoid / practice 后面只能跟 doing。'},
+ {t:'分词 doing / done',f:'doing 主动进行，done 被动完成',ex:[['The girl standing there is my sister.','站在那儿的女孩是我妹妹。'],['The book written by him sells well.','他写的那本书卖得好。']],tip:'作定语看和名词的关系：主动用 doing，被动用 done。'}
+]},
+{n:'从句',sub:'长难句的骨架',li:[
+ {t:'定语从句',f:'名词 + which / that / who / whose + 句子',ex:[['The man who called you is my uncle.','给你打电话的是我叔叔。'],['This is the book that I told you about.','这就是我跟你说过的那本书。']],tip:'先行词是人用 who/that，是物用 which/that，whose 表所属。'},
+ {t:'状语从句',f:'when / because / although / if / so that + 句子',ex:[['Although it rained, we went out.','虽然下雨我们还是出门了。'],['He left because he was tired.','他走了，因为累了。']],tip:'although 和 but 不能同时用，because 和 so 也是。'},
+ {t:'宾语从句',f:'动词 + that / whether / 疑问词 + 句子',ex:[['I think that he is right.','我认为他是对的。'],['She asked whether I could help.','她问我能不能帮忙。']],tip:'从句要用陈述语序，不说 "I know where is he"。'},
+ {t:'主语从句',f:'What / That / Whether + 句子 + 谓语',ex:[['What he said is true.','他说的都是真的。'],['It is important that we start now.','我们现在开始很重要。']],tip:'太长时用 it 作形式主语，真主语后置。'}
+]},
+{n:'被动语态',sub:'谁做的放后面',li:[
+ {t:'be + done',f:'主语 + be(随时态变) + 过去分词',ex:[['The book was written by Lu Xun.','这本书是鲁迅写的。'],['English is spoken all over the world.','全世界都在说英语。']],tip:'不知道谁做、或不必说谁做时用它；by 短语可省略。'},
+ {t:'常见被动句型',f:'It is said / believed / reported that ...',ex:[['It is said that he left the country.','据说他出国了。'],['He is said to have left.','据说他已经走了。']],tip:'作文里比 people say 更正式，能提分。'}
+]},
+{n:'虚拟语气',sub:'假设与建议',li:[
+ {t:'与现在或过去相反',f:'If + 过去式(were), would do / If + had done, would have done',ex:[['If I were you, I would take the job.','我要是你就接这活。'],['If he had studied harder, he would have passed.','他要是多学点就过了。']],tip:'与现在相反用 were；与过去相反用 had done + would have done。'},
+ {t:'建议要求类',f:'suggest / insist / demand + that + (should) do',ex:[['I suggest that he (should) apologize.','我建议他道歉。'],['It is necessary that we (should) act now.','我们有必要现在行动。']],tip:'should 可以省，动词用原形，别加 s。'}
+]},
+{n:'一致与语序',sub:'细节决定对错',li:[
+ {t:'主谓一致',f:'看真正的中心词',ex:[['The number of students is increasing.','学生人数在增加。'],['A number of students are absent.','一些学生缺席。']],tip:'the number of 看 number 用单数，a number of 看 students 用复数。'},
+ {t:'倒装',f:'Only + 状语 / 否定词 放句首 → 助动词提前',ex:[['Only then did I realize the truth.','直到那时我才明白真相。'],['Never have I seen such a place.','我从没见过这种地方。']],tip:'Only 后面跟状语才倒装，跟主语不倒。'}
+]},
+{n:'写作易错',sub:'改掉就是提分',li:[
+ {t:'中式直译',f:'× I very like it.   √ I like it very much.',ex:[['I like it very much.','我很喜欢它。'],['I am very interested in it.','我对它很感兴趣。']],tip:'very 不能直接修饰动词，用 very much 或换形容词结构。'},
+ {t:'悬垂修饰',f:'× Walking down the street, the tree looked beautiful.',ex:[['Walking down the street, I saw a beautiful tree.','走在街上，我看到一棵漂亮的树。'],['The tree looked beautiful.','那棵树很好看。']],tip:'分词短语的逻辑主语必须是主句主语，不然就成了树在走路。'},
+ {t:'冠词 go to school',f:'go to school 上学 / go to the school 去那所学校',ex:[['He goes to school by bus.','他坐公交上学。'],['I went to the school to see the teacher.','我去学校见老师。']],tip:'school / church / prison 表功能时不加冠词，指建筑本身要加 the。'}
+]}
+];
+
+function grammarBody(g) {
+  return '<div class="gfor">' + esc(g.f) + '</div>' +
+    g.ex.map(function (e) {
+      return '<div class="gex"><div class="en2">' + esc(e[0]) + '</div><div class="cn">' + esc(e[1]) + '</div></div>';
+    }).join("") +
+    (g.tip ? '<div class="gtip">' + esc(g.tip) + '</div>' : "");
+}
+
+function showGrammar() {
+  mode = "grammar";
+  setTab("tabGrammar");
+  const n = GRAMMAR.reduce(function (s, g) { return s + g.li.length; }, 0);
+  main.innerHTML = '<div class="esrc"><span class="esMeta2">' + GRAMMAR.length + ' 个板块 · ' + n + ' 个考点</span></div>' +
+    GRAMMAR.map(function (g) {
+      return '<div class="sech">' + esc(g.n) + ' · ' + esc(g.sub) + '</div>' +
+        g.li.map(function (it) { return essayCard(esc(it.t), grammarBody(it)); }).join("");
+    }).join("");
+  bindCards();
+}
+
 function showEssay() {
   mode = "essay";
   setTab("tabEssay");
@@ -1488,10 +1564,14 @@ function epReset(ta) {
   if (h) h.innerHTML = "";
 }
 
-function bindEssay() {
+function bindCards() {
   main.querySelectorAll(".ecard > .eh").forEach(function (h) {
     h.onclick = function () { h.parentNode.classList.toggle("open"); };
   });
+}
+
+function bindEssay() {
+  bindCards();
   const ta = $("#epText");
   if (!ta) return;
 
