@@ -1238,13 +1238,21 @@ $("#tabEssay").onclick = () => showEssay();
 $("#tabGrammar").onclick = () => showGrammar();
 
 /* 安卓返回键：应用内先退回首页，首页再按才退出 */
+let backArmed = 0;
 window.__fishBack = function () {
   try {
-    if (mode === "home") return false;
-    if (q) q.value = "";
-    const c = document.getElementById("clr");
-    if (c) c.style.display = "none";
-    showHint();
+    if (mode !== "home") {
+      if (q) q.value = "";
+      const c = document.getElementById("clr");
+      if (c) c.style.display = "none";
+      backArmed = 0;
+      showHint();
+      return true;
+    }
+    const now = Date.now();
+    if (now - backArmed < 1800) { backArmed = 0; return false; }
+    backArmed = now;
+    toast("再按一次返回，退出");
     return true;
   } catch (e) {
     return false;
