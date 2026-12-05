@@ -41,6 +41,16 @@
   .gex:last-of-type{border-bottom:0;}
   .gex .en2{font-size:15px;color:var(--text);line-height:1.5;}
   .gtip{margin-top:8px;font-size:13px;color:#e0b072;line-height:1.6;}
+  /* 整句翻译 */
+  .trans{margin-top:12px;}
+  .tlabel{font-size:12px;color:var(--dim);margin:14px 0 6px;}
+  .tsrc{font-size:16px;line-height:1.7;color:#c8dcf2;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;word-break:break-word;}
+  .tdst{font-size:17px;line-height:1.75;color:var(--text);background:var(--card2);
+    border-radius:12px;padding:14px;min-height:26px;word-break:break-word;}
+  .tbtns{display:flex;gap:10px;margin-top:12px;}
+  .tbtns button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);
+    background:transparent;color:var(--accent2);font-size:13px;cursor:pointer;}
   .hint{color:var(--dim);font-size:12px;text-align:center;margin:26px 0 12px;line-height:1.7;}
   /* 结果列表 */
   .results{margin-top:10px;}
@@ -331,6 +341,78 @@ function search(term) {
     }
   }
   return out;
+}
+
+/* ---------- 整句翻译 ---------- */
+const TRANS_API = "https://api.mymemory.translated.net/get";
+
+function looksLikeSentence(t) {
+  const s = String(t || "").trim();
+  if (!s) return false;
+  if (/[\u4e00-\u9fa5]/.test(s)) return s.length >= 6;
+  const n = s.split(/\s+/).filter(Boolean).length;
+  return n >= 3 || s.length >= 25;
+}
+
+function copyPlain(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    return true;
+  } catch (e) { return false; }
+}
+
+function showTrans(text) {
+  mode = "trans";
+  setTab("tabDict");
+  const zh = /[\u4e00-\u9fa5]/.test(text);
+  main.innerHTML =
+    '<div class="trans">' +
+      '<div class="tlabel">原文 · ' + (zh ? "中文" : "英文") + '</div>' +
+      '<div class="tsrc">' + esc(text) + '</div>' +
+      '<div class="tlabel">译文</div>' +
+      '<div class="tdst" id="tDst">翻译中…</div>' +
+      '<div class="tbtns"><button id="tSpeak">🔊 读原文</button><button id="tCopy">复制译文</button></div>' +
+    '</div>';
+  window.scrollTo(0, 0);
+
+  const dst = document.getElementById("tDst");
+  const sp = document.getElementById("tSpeak");
+  const cp = document.getElementById("tCopy");
+  if (sp) sp.onclick = function () { speak(text); };
+  if (cp) cp.onclick = function () {
+    const v = dst ? dst.textContent : "";
+    if (!v || v === "翻译中…") { toast("还没翻完"); return; }
+    toast(copyPlain(v) ? "已复制" : "复制失败，长按选吧");
+  };
+
+  const pair = zh ? "zh-CN|en" : "en|zh-CN";
+  let done = false;
+  fetchTimeout(TRANS_API + "?q=" + encodeURIComponent(text) + "&langpair=" + encodeURIComponent(pair), 12000)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (mode !== "trans") return;
+      done = true;
+      const out = d && d.responseData && d.responseData.translatedText;
+      if (!out) throw new Error("empty");
+      if (dst) dst.textContent = out;
+    })
+    .catch(function () {
+      if (mode !== "trans" || done) return;
+      if (dst) dst.textContent = "翻译失败，可能是没网，或者今天额度用完了。";
+    });
 }
 
 /* ---------- 音标教程 ---------- */
@@ -1082,6 +1164,7 @@ q.addEventListener("input", () => {
   if (!v) { showHint(); return; }
   timer = setTimeout(() => {
     if (!DICT.length) return;
+    if (looksLikeSentence(v)) { showTrans(v); return; }
     const list = search(v);
     if (!list.length) {
       main.innerHTML = `<div class="empty">"${esc(v)}" 本地没找着。<br><button class="play" id="onlineBtn" style="margin-top:14px">联网查一下</button></div>`;
@@ -1098,6 +1181,7 @@ q.addEventListener("keydown", ev => {
   if (ev.key === "Enter") {
     const v = q.value.trim();
     if (!v || !DICT.length) return;
+    if (looksLikeSentence(v)) { showTrans(v); return; }
     const list = search(v);
     if (list.length) showEntry(list[0].w); else showOnline(v);
   }
